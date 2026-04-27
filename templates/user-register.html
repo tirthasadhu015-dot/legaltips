@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Registration | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <section class="auth-card">
+        <div class="auth-topbar">
+          <div class="auth-links">
+            <a href="/" class="text-link">Back to Home</a>
+            <a href="/user-login" class="text-link">Already have an account? Log in</a>
+          </div>
+          <form class="language-form language-form-compact" action="/set-language" method="get">
+            <input type="hidden" name="next" value="{{ request.path }}" />
+            <label class="language-label" for="register-language">Language</label>
+            <select id="register-language" class="language-select" name="lang" onchange="this.form.submit()">
+              {% for option in language_options %}
+              <option value="{{ option.code }}" {% if option.code == active_language %}selected{% endif %}>{{ option.native }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+
+        <p class="eyebrow">CREATE YOUR ACCOUNT</p>
+        <h1>User Registration</h1>
+        <p class="section-copy">Register as a user to create and manage your legal documents.</p>
+
+        {% if success_message %}
+        <div class="notice-box notice-success">
+          <strong>{{ success_message }}</strong>
+          <p>Your User ID is: <span class="inline-badge">{{ generated_user_id }}</span></p>
+          <p><a href="/user-login" class="text-link">Click here to log in</a></p>
+        </div>
+        {% endif %}
+
+        {% if errors %}
+        <div class="notice-box notice-danger">
+          <strong>Please fix the following errors:</strong>
+          <ul class="clean-list">
+            {% for error in errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+          <label class="field-block">
+            <span>Email Address *</span>
+            <input type="email" name="email" value="{{ form_values.email }}" required />
+          </label>
+          <label class="field-block">
+            <span>Full Name *</span>
+            <input type="text" name="full_name" value="{{ form_values.full_name }}" required />
+          </label>
+          <label class="field-block">
+            <span>Phone Number</span>
+            <input type="tel" name="phone" value="{{ form_values.phone }}" />
+          </label>
+          <label class="field-block">
+            <span>Password (min. 8 characters) *</span>
+            <input type="password" name="password" minlength="8" required />
+          </label>
+          <label class="field-block">
+            <span>Confirm Password *</span>
+            <input type="password" name="confirm_password" minlength="8" required />
+          </label>
+          <button type="submit" class="button button-primary auth-submit">Create Account</button>
+        </form>
+      </section>
+    </div>
+  </body>
+</html>

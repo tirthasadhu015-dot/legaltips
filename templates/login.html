@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="{{ tr('html.lang') }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ tr('auth.login_title') }} | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <section class="auth-card auth-card-compact">
+        <div class="auth-topbar">
+          <div class="auth-links">
+            <a href="/" class="text-link">{{ tr('auth.back') }}</a>
+            <a href="/register" class="text-link">{{ tr('auth.register_link') }}</a>
+          </div>
+          <form class="language-form language-form-compact" action="/set-language" method="get">
+            <input type="hidden" name="next" value="{{ request.path }}" />
+            <label class="language-label" for="login-language">{{ tr('nav.language') }}</label>
+            <select id="login-language" class="language-select" name="lang" onchange="this.form.submit()">
+              {% for option in language_options %}
+              <option value="{{ option.code }}" {% if option.code == active_language %}selected{% endif %}>{{ option.native }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+
+        <p class="eyebrow">{{ tr('auth.private_access') }}</p>
+        <h1>{{ tr('auth.login_title') }}</h1>
+        <p class="section-copy">{{ tr('auth.login_copy') }}</p>
+
+        {% if request.args.get("deleted") == "1" %}
+        <div class="notice-box notice-success">
+          <strong>{{ tr('auth.deleted') }}</strong>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="notice-box notice-danger">
+          <strong>{{ error }}</strong>
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+          <label class="field-block">
+            <span>{{ tr('auth.lawyer_id') }}</span>
+            <input type="text" name="lawyer_id" value="{{ lawyer_id_value }}" placeholder="{{ tr('auth.lawyer_id_placeholder') }}" required />
+          </label>
+          <label class="field-block">
+            <span>{{ tr('auth.password') }}</span>
+            <input type="password" name="password" required />
+          </label>
+          <button type="submit" class="button button-primary auth-submit">{{ tr('auth.open_dashboard') }}</button>
+        </form>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+[
+  {
+    "lawyer_id": "LAW-1001",
+    "name": "Tirtha Sadhu",
+    "address": "Durgapur, Pandaveswar, paschim bardhaman , west Bengal",
+    "phone": "8145366560",
+    "location": "west Bengal",
+    "specialization": "criminal",
+    "password_hash": "scrypt:32768:8:1$Hxp3gLfn9BFy0Qak$a7eb2a5fdc25ac27dec16a42180c1329e2796cb6af934168ff28f26bd7f37850c52f57a6a20e9fc45dba1670a2f10a97630b9030d05b99505b85cc50f70d27ef",
+    "created_at": "2026-04-25T12:24:58",
+    "updated_at": "2026-04-25T12:24:58"
+  },
+  {
+    "lawyer_id": "LAW-1002",
+    "name": "Prabin Chakrabarty",
+    "address": "Salt lake Sector 5, Kolkata,West bengal",
+    "phone": "9832445793",
+    "location": "West bengal",
+    "specialization": "Divorce",
+    "password_hash": "scrypt:32768:8:1$Ko10AUZ3DPzQpn5C$9cbf01dbb287715ccd4ca1c33acd4e6c8cdfc550780c95d1a968ad1b45a8a09e87a972c2deddf645802558eb89118b83bbdd9a3e96dd19b6be284eb1a96aa4ba",
+    "created_at": "2026-04-25T15:21:41",
+    "updated_at": "2026-04-25T15:21:41"
+  }
+]

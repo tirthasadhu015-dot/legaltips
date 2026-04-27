@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Select Template | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+    <style>
+      .templates-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+      .template-card {
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .template-card:hover {
+        border-color: #d4a574;
+        box-shadow: 0 2px 8px rgba(212, 165, 116, 0.15);
+      }
+      .template-card h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #222;
+      }
+      .template-card p {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+      .template-card button {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-shell">
+      <section class="auth-card">
+        <div class="auth-topbar">
+          <div class="auth-links">
+            <a href="/user-dashboard" class="text-link">Back to Dashboard</a>
+          </div>
+        </div>
+
+        <p class="eyebrow">CREATE A NEW DOCUMENT</p>
+        <h1>Select a Template</h1>
+        <p class="section-copy">Choose a legal document template to get started. You can customize it with your details.</p>
+
+        <div class="templates-container">
+          {% for template in templates %}
+          <div class="template-card">
+            <h3>{{ template.name }}</h3>
+            <p>{{ template.description }}</p>
+            <form method="post" action="/api/draft/create" style="display: inline;">
+              <input type="hidden" name="template_type" value="{{ template.id }}" />
+              <button type="submit" class="button button-primary">Create Draft</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Login | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <section class="auth-card auth-card-compact">
+        <div class="auth-topbar">
+          <div class="auth-links">
+            <a href="/" class="text-link">Back to Home</a>
+            <a href="/user-register" class="text-link">Don't have an account? Register</a>
+          </div>
+          <form class="language-form language-form-compact" action="/set-language" method="get">
+            <input type="hidden" name="next" value="{{ request.path }}" />
+            <label class="language-label" for="login-language">Language</label>
+            <select id="login-language" class="language-select" name="lang" onchange="this.form.submit()">
+              {% for option in language_options %}
+              <option value="{{ option.code }}" {% if option.code == active_language %}selected{% endif %}>{{ option.native }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+
+        <p class="eyebrow">USER PORTAL</p>
+        <h1>User Login</h1>
+        <p class="section-copy">Log in to access your legal documents and drafts.</p>
+
+        {% if error %}
+        <div class="notice-box notice-danger">
+          <strong>{{ error }}</strong>
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+          <label class="field-block">
+            <span>Email Address</span>
+            <input type="email" name="email" value="{{ email_value }}" placeholder="your.email@example.com" required />
+          </label>
+          <label class="field-block">
+            <span>Password</span>
+            <input type="password" name="password" required />
+          </label>
+          <button type="submit" class="button button-primary auth-submit">Access Your Drafts</button>
+        </form>
+      </section>
+    </div>
+  </body>
+</html>

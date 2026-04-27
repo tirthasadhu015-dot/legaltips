@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Draft Editor | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+    <style>
+      body {
+        background: #f5f5f5;
+      }
+      .editor-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      @media (max-width: 1024px) {
+        .editor-container {
+          grid-template-columns: 1fr;
+        }
+        .editor-panel {
+          order: 2;
+        }
+        .preview-panel {
+          order: 1;
+        }
+      }
+      .editor-panel, .preview-panel {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .panel-header {
+        background: #f9f9f9;
+        padding: 1rem;
+        border-bottom: 1px solid #e5e5e5;
+        font-weight: 600;
+        color: #222;
+      }
+      .panel-content {
+        padding: 1.5rem;
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+      }
+      .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+        color: #333;
+        font-size: 0.9rem;
+      }
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 0.6rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 0.9rem;
+      }
+      .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      .form-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: space-between;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e5e5;
+      }
+      .form-actions button,
+      .form-actions a {
+        flex: 1;
+        padding: 0.8rem;
+        text-align: center;
+        text-decoration: none;
+      }
+      .preview-content {
+        font-family: 'Georgia', serif;
+        line-height: 1.6;
+        color: #333;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+      .preview-title {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+      }
+      .preview-title input {
+        font-size: 1.25rem;
+        font-weight: 600;
+        border: none;
+        background: transparent;
+        padding: 0;
+        width: 100%;
+      }
+      .top-toolbar {
+        background: white;
+        padding: 1rem 2rem;
+        border-bottom: 1px solid #e5e5e5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .toolbar-left {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+      .toolbar-right {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .toolbar-button {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .breadcrumb {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        font-size: 0.9rem;
+        color: #666;
+      }
+      .breadcrumb a {
+        color: #d4a574;
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        text-decoration: underline;
+      }
+      .status-badge {
+        display: inline-block;
+        background: #e8f4e8;
+        color: #2d5a2d;
+        padding: 0.3rem 0.7rem;
+        border-radius: 3px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-toolbar">
+      <div class="toolbar-left">
+        <div class="breadcrumb">
+          <a href="/user-dashboard">Dashboard</a>
+          <span>/</span>
+          <span>{{ doc.title }}</span>
+        </div>
+        <span class="status-badge">{{ doc.status }}</span>
+      </div>
+      <div class="toolbar-right">
+        <a href="/user-dashboard" class="button button-secondary toolbar-button">Close Editor</a>
+      </div>
+    </div>
+
+    <div class="editor-container">
+      <!-- Left Panel: Form Input -->
+      <div class="editor-panel">
+        <div class="panel-header">
+          Document Details
+        </div>
+        <div class="panel-content">
+          <form id="editorForm" method="post" action="/api/draft/{{ doc.doc_id }}">
+            <input type="hidden" name="_method" value="PUT" />
+
+            <div class="form-group">
+              <label>Document Title</label>
+              <input type="text" name="title" value="{{ doc.title }}" placeholder="Enter document title" />
+            </div>
+
+            <div class="form-group">
+              <label style="color: #999;">Template Type</label>
+              <input type="text" value="{{ template.name }}" disabled style="background: #f9f9f9; cursor: not-allowed;" />
+            </div>
+
+            {% for field in template.fields %}
+            <div class="form-group">
+              <label>{{ field.label }}</label>
+              {% if field.type == 'textarea' %}
+              <textarea name="{{ field.name }}" placeholder="{{ field.label }}">{{ doc.form_data.get(field.name, '') }}</textarea>
+              {% elif field.type == 'number' %}
+              <input type="number" name="{{ field.name }}" placeholder="{{ field.label }}" value="{{ doc.form_data.get(field.name, '') }}" />
+              {% elif field.type == 'date' %}
+              <input type="date" name="{{ field.name }}" value="{{ doc.form_data.get(field.name, '') }}" />
+              {% else %}
+              <input type="{{ field.type }}" name="{{ field.name }}" placeholder="{{ field.label }}" value="{{ doc.form_data.get(field.name, '') }}" />
+              {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="form-actions">
+              <button type="button" class="button button-secondary" onclick="updatePreview()">Update Preview</button>
+              <button type="button" class="button button-primary" onclick="generateWithAI()">Generate with AI</button>
+              <button type="submit" class="button button-primary">Save Draft</button>
+              <a href="/api/draft/{{ doc.doc_id }}/download" class="button button-secondary" style="text-decoration: none;">Download</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Panel: Preview -->
+      <div class="preview-panel">
+        <div class="panel-header preview-title">
+          <input type="text" id="previewTitle" placeholder="Document Title" />
+        </div>
+        <div class="panel-content">
+          <div id="preview" class="preview-content">{{ doc.document_content or 'Your document preview will appear here. Fill in the form on the left and click "Update Preview" to see the generated content.' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const template = {
+        text: `{{ template.template }}`,
+        fields: [
+          {% for field in template.fields %}
+          { name: '{{ field.name }}', placeholder: '{{{{ field.name }}}}' },
+          {% endfor %}
+        ]
+      };
+
+      function updatePreview() {
+        const form = document.getElementById('editorForm');
+        const formData = new FormData(form);
+        let content = template.text;
+
+        for (const field of template.fields) {
+          const value = formData.get(field.name) || '';
+          content = content.replace(new RegExp(field.placeholder, 'g'), value);
+        }
+
+        document.getElementById('preview').textContent = content;
+        document.getElementById('previewTitle').value = formData.get('title') || 'Document Title';
+      }
+
+      function generateWithAI() {
+        const form = document.getElementById('editorForm');
+        const formData = new FormData(form);
+        formData.append('template_type', '{{ doc.template_type }}');
+
+        const button = event.target;
+        button.disabled = true;
+        const originalText = button.textContent;
+        button.textContent = 'Generating...';
+
+        fetch(`/api/draft/generate`, {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            document.getElementById('preview').textContent = data.content;
+            document.getElementById('previewTitle').value = formData.get('title') || 'Document Title';
+            alert('Document generated successfully! Review and make any changes, then save.');
+          } else {
+            alert('Error: ' + (data.error || 'Failed to generate document'));
+          }
+        })
+        .catch(error => {
+          alert('Error generating document: ' + error.message);
+          console.error('Error:', error);
+        })
+        .finally(() => {
+          button.disabled = false;
+          button.textContent = originalText;
+        });
+      }
+
+      // Load initial preview
+      document.addEventListener('DOMContentLoaded', function() {
+        updatePreview();
+      });
+
+      // Handle form submission
+      document.getElementById('editorForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        // Update content with current preview
+        const preview = document.getElementById('preview').textContent;
+        formData.append('content', preview);
+
+        fetch(`/api/draft/{{ doc.doc_id }}`, {
+          method: 'PUT',
+          body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('Draft saved successfully!');
+          }
+        })
+        .catch(error => {
+          alert('Error saving draft');
+          console.error('Error:', error);
+        });
+      });
+    </script>
+  </body>
+</html>

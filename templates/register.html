@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="{{ tr('html.lang') }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ tr('register.title') }} | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <section class="auth-card">
+        <div class="auth-topbar">
+          <div class="auth-links">
+            <a href="/" class="text-link">{{ tr('auth.back') }}</a>
+            <a href="/login" class="text-link">{{ tr('auth.login_link') }}</a>
+          </div>
+          <form class="language-form language-form-compact" action="/set-language" method="get">
+            <input type="hidden" name="next" value="{{ request.path }}" />
+            <label class="language-label" for="register-language">{{ tr('nav.language') }}</label>
+            <select id="register-language" class="language-select" name="lang" onchange="this.form.submit()">
+              {% for option in language_options %}
+              <option value="{{ option.code }}" {% if option.code == active_language %}selected{% endif %}>{{ option.native }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+
+        <p class="eyebrow">{{ tr('register.eyebrow') }}</p>
+        <h1>{{ tr('register.title') }}</h1>
+        <p class="section-copy">{{ tr('register.copy') }}</p>
+
+        {% if success_message %}
+        <div class="notice-box notice-success">
+          <strong>{{ success_message }}</strong>
+          <p>{{ tr('register.generated_id') }} <span class="inline-badge">{{ generated_lawyer_id }}</span></p>
+        </div>
+        {% endif %}
+
+        {% if errors %}
+        <div class="notice-box notice-danger">
+          <strong>{{ tr('register.fix') }}</strong>
+          <ul class="clean-list">
+            {% for error in errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+          <label class="field-block">
+            <span>{{ tr('register.name') }}</span>
+            <input type="text" name="name" value="{{ form_values.name }}" required />
+          </label>
+          <label class="field-block">
+            <span>{{ tr('register.address') }}</span>
+            <textarea name="address" rows="4" required>{{ form_values.address }}</textarea>
+          </label>
+          <label class="field-block">
+            <span>{{ tr('register.phone') }}</span>
+            <input type="text" name="phone" value="{{ form_values.phone }}" required />
+          </label>
+          <label class="field-block">
+            <span>{{ tr('register.specialization') }}</span>
+            <input
+              type="text"
+              name="specialization"
+              list="specialization-options"
+              value="{{ form_values.specialization }}"
+              placeholder="{{ tr('register.specialization_placeholder') }}"
+              required
+            />
+          </label>
+          <label class="field-block">
+            <span>{{ tr('auth.password') }}</span>
+            <input type="password" name="password" minlength="6" required />
+          </label>
+          <button type="submit" class="button button-primary auth-submit">{{ tr('register.button') }}</button>
+        </form>
+
+        <datalist id="specialization-options">
+          {% for specialization in lawyer_specializations %}
+          <option value="{{ specialization }}"></option>
+          {% endfor %}
+        </datalist>
+      </section>
+    </div>
+  </body>
+</html>

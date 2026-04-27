@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Dashboard | NyayaAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+    <style>
+      .dashboard-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e5e5e5;
+      }
+      .dashboard-section h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #222;
+      }
+      .drafts-list {
+        list-style: none;
+        padding: 0;
+      }
+      .drafts-list li {
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        background: #f9f9f9;
+        border-left: 3px solid #d4a574;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .draft-info {
+        flex: 1;
+      }
+      .draft-title {
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 0.25rem;
+      }
+      .draft-meta {
+        font-size: 0.875rem;
+        color: #666;
+      }
+      .draft-badge {
+        display: inline-block;
+        background: #e8d4c0;
+        color: #333;
+        padding: 0.25rem 0.5rem;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-right: 0.5rem;
+      }
+      .draft-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .draft-actions a,
+      .draft-actions button {
+        font-size: 0.875rem;
+        padding: 0.4rem 0.8rem;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+      }
+      .empty-state p {
+        margin-bottom: 1rem;
+      }
+      .create-draft-btn {
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-shell">
+      <section class="auth-card">
+        <div class="auth-topbar">
+          <div class="auth-links">
+            <a href="/" class="text-link">Back to Home</a>
+            <a href="/user-logout" class="text-link">Log Out</a>
+          </div>
+          <form class="language-form language-form-compact" action="/set-language" method="get">
+            <input type="hidden" name="next" value="{{ request.path }}" />
+            <label class="language-label" for="dashboard-language">Language</label>
+            <select id="dashboard-language" class="language-select" name="lang" onchange="this.form.submit()">
+              {% for option in language_options %}
+              <option value="{{ option.code }}" {% if option.code == active_language %}selected{% endif %}>{{ option.native }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+
+        <p class="eyebrow">WELCOME TO YOUR WORKSPACE</p>
+        <h1>User Dashboard</h1>
+        <p class="section-copy">
+          Manage your legal documents and drafts. Your account ID is <span class="inline-badge">{{ user.user_id }}</span>.
+        </p>
+
+        {% if success_message %}
+        <div class="notice-box notice-success">
+          <strong>{{ success_message }}</strong>
+        </div>
+        {% endif %}
+
+        {% if errors %}
+        <div class="notice-box notice-danger">
+          <strong>Please fix the following errors:</strong>
+          <ul class="clean-list">
+            {% for error in errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- Profile Section -->
+        <div class="dashboard-section">
+          <h2>Your Profile</h2>
+          <form method="post" class="auth-form">
+            <input type="hidden" name="action" value="update" />
+            <label class="field-block">
+              <span>Email Address</span>
+              <input type="email" value="{{ user.email }}" disabled />
+              <small style="color: #999; display: block; margin-top: 0.25rem;">Email cannot be changed</small>
+            </label>
+            <label class="field-block">
+              <span>Full Name</span>
+              <input type="text" name="full_name" value="{{ user.full_name }}" required />
+            </label>
+            <label class="field-block">
+              <span>Phone Number</span>
+              <input type="tel" name="phone" value="{{ user.phone or '' }}" />
+            </label>
+            <div class="dashboard-actions">
+              <button type="submit" class="button button-primary auth-submit">Update Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Legal Drafts Section -->
+        <div class="dashboard-section">
+          <h2>Legal Drafts</h2>
+          {% if user_documents %}
+          <ul class="drafts-list">
+            {% for doc in user_documents %}
+            <li>
+              <div class="draft-info">
+                <div class="draft-title">{{ doc.title }}</div>
+                <div class="draft-meta">
+                  <span class="draft-badge">{{ doc.template_type }}</span>
+                  Last modified: {{ doc.updated_at[:10] }}
+                </div>
+              </div>
+              <div class="draft-actions">
+                <a href="/draft/{{ doc.doc_id }}" class="button button-secondary">Edit</a>
+                <a href="/api/draft/{{ doc.doc_id }}/download" class="button button-secondary">Download</a>
+                <button type="button" class="button button-secondary" onclick="deleteDraft('{{ doc.doc_id }}', '{{ doc.title }}')">Delete</button>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="empty-state">
+            <p>No drafts yet. Create your first legal document!</p>
+          </div>
+          {% endif %}
+
+          <div class="create-draft-btn">
+            <a href="/drafts/new" class="button button-primary">Create New Draft</a>
+          </div>
+        </div>
+
+        <!-- Delete Account Section -->
+        <div class="dashboard-section" style="border-bottom: none;">
+          <form method="post" class="delete-form" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+            <input type="hidden" name="action" value="delete" />
+            <button type="submit" class="button button-danger auth-submit">Delete Account</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      function deleteDraft(docId, title) {
+        if (confirm(`Are you sure you want to delete "${title}"?`)) {
+          // Will be implemented in Phase 5 with API endpoint
+          fetch(`/api/draft/${docId}`, { method: 'DELETE' })
+            .then(response => {
+              if (response.ok) {
+                window.location.reload();
+              } else {
+                alert('Failed to delete draft.');
+              }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+      }
+    </script>
+  </body>
+</html>

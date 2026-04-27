@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="{{ tr('html.lang') }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ tr('site.title') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <nav class="topbar">
+          <div class="brand-block">
+            <span class="brand-mark">NyayaAI</span>
+            <span class="brand-sub">{{ tr('brand.sub') }}</span>
+          </div>
+          <div class="topbar-links">
+            <a href="#search">{{ tr('nav.search') }}</a>
+            <a href="#consultant">{{ tr('nav.consultant') }}</a>
+            <a href="#analyzer">{{ tr('nav.analyzer') }}</a>
+            <a href="#lawyer-directory">{{ tr('nav.directory') }}</a>
+            {% if session.get('user_id') %}
+            <a href="/user-dashboard" class="text-link">📄 My Documents</a>
+            <a href="/user-logout" class="text-link">Log Out (User)</a>
+            {% elif session.get('lawyer_id') %}
+            <a href="/lawyer-dashboard" class="text-link">⚖️ Lawyer Portal</a>
+            <a href="/lawyer-logout" class="text-link">Log Out (Lawyer)</a>
+            {% else %}
+            <a href="/user-login" class="text-link">📄 User Portal</a>
+            <a href="/lawyer-login" class="text-link">⚖️ Lawyer Portal</a>
+            {% endif %}
+          </div>
+          <form class="language-form" action="/set-language" method="get">
+            <input type="hidden" name="next" value="{{ request.path }}" />
+            <label class="language-label" for="language-switch">{{ tr('nav.language') }}</label>
+            <select id="language-switch" class="language-select" name="lang" onchange="this.form.submit()">
+              {% for option in language_options %}
+              <option value="{{ option.code }}" {% if option.code == active_language %}selected{% endif %}>
+                {{ option.native }}
+              </option>
+              {% endfor %}
+            </select>
+          </form>
+        </nav>
+
+        <section class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">{{ tr('home.eyebrow') }}</p>
+            <h1>{{ tr('home.title') }}</h1>
+            <p class="lead">{{ tr('home.lead') }}</p>
+            <div class="hero-actions">
+              <a href="#search" class="button button-primary">{{ tr('home.cta.search') }}</a>
+              <a href="#consultant" class="button button-secondary">{{ tr('home.cta.chat') }}</a>
+              <a href="#lawyer-directory" class="button button-ghost">{{ tr('home.cta.directory') }}</a>
+            </div>
+            <div class="hero-highlights">
+              <div class="highlight-card">
+                <span class="highlight-kicker">{{ tr('home.highlight.research.kicker') }}</span>
+                <strong>{{ tr('home.highlight.research.title') }}</strong>
+                <p>{{ tr('home.highlight.research.body') }}</p>
+              </div>
+              <div class="highlight-card">
+                <span class="highlight-kicker">{{ tr('home.highlight.analysis.kicker') }}</span>
+                <strong>{{ tr('home.highlight.analysis.title') }}</strong>
+                <p>{{ tr('home.highlight.analysis.body') }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-aside">
+            <div class="hero-frame">
+              <p class="frame-label">{{ tr('home.command.label') }}</p>
+              <h2>{{ tr('home.command.title') }}</h2>
+              <p>{{ tr('home.command.body') }}</p>
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <span>3</span>
+                  <p>{{ tr('metrics.tools') }}</p>
+                </div>
+                <div class="metric-card">
+                  <span>AI</span>
+                  <p>{{ tr('metrics.ai') }}</p>
+                </div>
+                <div class="metric-card">
+                  <span>PDF</span>
+                  <p>{{ tr('metrics.pdf') }}</p>
+                </div>
+                <div class="metric-card">
+                  <span>IN</span>
+                  <p>{{ tr('metrics.india') }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </header>
+
+      <section class="feature-band">
+        <article class="feature-tile">
+          <p class="eyebrow">{{ tr('band.search.eyebrow') }}</p>
+          <h3>{{ tr('band.search.title') }}</h3>
+          <p>{{ tr('band.search.body') }}</p>
+        </article>
+        <article class="feature-tile">
+          <p class="eyebrow">{{ tr('band.ai.eyebrow') }}</p>
+          <h3>{{ tr('band.ai.title') }}</h3>
+          <p>{{ tr('band.ai.body') }}</p>
+        </article>
+        <article class="feature-tile">
+          <p class="eyebrow">{{ tr('band.doc.eyebrow') }}</p>
+          <h3>{{ tr('band.doc.title') }}</h3>
+          <p>{{ tr('band.doc.body') }}</p>
+        </article>
+        <article class="feature-tile">
+          <p class="eyebrow">{{ tr('band.directory.eyebrow') }}</p>
+          <h3>{{ tr('band.directory.title') }}</h3>
+          <p>{{ tr('band.directory.body') }}</p>
+        </article>
+      </section>
+
+      <main class="content">
+        <section class="card card-directory" id="lawyer-directory">
+          <div class="section-heading">
+            <p class="eyebrow">{{ tr('directory.eyebrow') }}</p>
+            <h2>{{ tr('directory.title') }}</h2>
+            <p class="section-copy">{{ tr('directory.copy') }}</p>
+          </div>
+          <div class="input-row">
+            <div class="voice-input-shell">
+              <input id="lawyerSearchInput" type="text" placeholder="{{ tr('directory.placeholder') }}" />
+              <button id="lawyerVoiceButton" class="voice-button" type="button" aria-label="Start voice search for lawyers" title="Voice search">
+                <span class="voice-button-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 1 0 10 0Z" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+            <button id="lawyerSearchButton" class="button button-primary">{{ tr('directory.search') }}</button>
+          </div>
+          <div class="directory-actions">
+            <a href="/register" class="button button-secondary">{{ tr('directory.register') }}</a>
+            <a href="/login" class="button button-ghost">{{ tr('directory.login') }}</a>
+          </div>
+          <div id="lawyerVoiceStatus" class="voice-status" aria-live="polite"></div>
+          <div id="lawyerSearchStatus" class="status-text"></div>
+          <div id="lawyerSearchMeta" class="status-chip-row"></div>
+          <div id="lawyerSearchResults" class="result-grid"></div>
+        </section>
+
+        <section class="card card-search" id="search">
+          <div class="section-heading">
+            <p class="eyebrow">{{ tr('search.eyebrow') }}</p>
+            <h2>{{ tr('search.title') }}</h2>
+            <p class="section-copy">{{ tr('search.copy') }}</p>
+          </div>
+          <div class="input-row">
+            <input id="searchInput" type="text" placeholder="{{ tr('search.placeholder') }}" />
+            <button id="searchButton" class="button button-primary">{{ tr('search.button') }}</button>
+          </div>
+          <div id="searchStatus" class="status-text"></div>
+          <div id="searchResults" class="result-grid"></div>
+        </section>
+
+        <section class="card card-chat" id="consultant">
+          <div class="section-heading">
+            <p class="eyebrow">{{ tr('chat.eyebrow') }}</p>
+            <h2>{{ tr('chat.title') }}</h2>
+            <p class="section-copy">{{ tr('chat.copy') }}</p>
+          </div>
+          <div class="voice-textarea-shell">
+            <textarea id="chatInput" rows="6" placeholder="{{ tr('chat.placeholder') }}"></textarea>
+            <button id="chatVoiceButton" class="voice-button voice-button-textarea" type="button" aria-label="Start voice input for chat" title="Voice input">
+              <span class="voice-button-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 1 0 10 0Z" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div class="action-row">
+            <button id="chatButton" class="button button-primary">{{ tr('chat.button') }}</button>
+            <span class="microcopy">{{ tr('chat.microcopy') }}</span>
+          </div>
+          <div id="chatVoiceStatus" class="voice-status" aria-live="polite"></div>
+          <div id="chatResponse" class="response-box empty-state">{{ tr('chat.empty') }}</div>
+          <div id="chatMatches" class="mini-results"></div>
+        </section>
+
+        <section class="card card-analyzer" id="analyzer">
+          <div class="section-heading">
+            <p class="eyebrow">{{ tr('analyzer.eyebrow') }}</p>
+            <h2>{{ tr('analyzer.title') }}</h2>
+            <p class="section-copy">{{ tr('analyzer.copy') }}</p>
+          </div>
+          <div class="service-banner service-banner-neutral">
+            <div>
+              <strong>{{ tr('analyzer.banner.title') }}</strong>
+              <p>{{ tr('analyzer.banner.body') }}</p>
+            </div>
+          </div>
+          <label class="upload-box">
+            <input id="pdfInput" type="file" accept="application/pdf" />
+            <span>{{ tr('analyzer.upload') }}</span>
+          </label>
+          <p id="pdfSelected" class="upload-hint">{{ tr('analyzer.none') }}</p>
+          <div class="action-row">
+            <button id="analyzeButton" class="button button-primary">{{ tr('analyzer.button') }}</button>
+            <span class="microcopy">{{ tr('analyzer.microcopy') }}</span>
+          </div>
+          <div id="analyzeStatus" class="status-text"></div>
+          <div id="analyzeResponse" class="analysis-grid"></div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="site-footer-glow"></div>
+        <div class="site-footer-head">
+          <div>
+            <p class="site-footer-label">{{ tr('footer.label') }}</p>
+            <h3 class="site-footer-title">{{ tr('footer.title') }}</h3>
+          </div>
+          <div class="site-footer-badge">{{ tr('footer.badge') }}</div>
+        </div>
+        <p class="site-footer-copy">{{ tr('footer.copy') }}</p>
+      </footer>
+    </div>
+
+    <script>
+      window.NYAYAAI_CONFIG = {
+        language: {{ active_language|tojson }},
+        translations: {{ frontend_translations|tojson }},
+      };
+    </script>
+    <script src="../static/script.js"></script>
+  </body>
+</html>

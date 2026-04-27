@@ -1,0 +1,11 @@
+[
+  {
+    "user_id": "USR-2026-001",
+    "email": "tirthasadhu015@gmail.com",
+    "full_name": "TIRTHA SADHU",
+    "phone": "8145366560",
+    "password_hash": "scrypt:32768:8:1$OTrG7zSdfQCvDeV0$9e151b776c623281f8bef057a2bc3972cef03e83a88794c093d9358064888a6e253294f4b983c3c9c57e7269de2f79d6a95d024a037003385ed9b212f4047681",
+    "created_at": "2026-04-26T19:11:32",
+    "updated_at": "2026-04-26T19:11:32"
+  }
+]
